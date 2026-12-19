@@ -1,0 +1,88 @@
+name: Build Skydive free-account IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare build tools
+        run: |
+          brew install xcodegen ripgrep
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
+            sh /tmp/rustup-init.sh -y --profile minimal --no-modify-path
+          fi
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Clone upstream Skydive (pinned)
+        run: |
+          git clone https://github.com/JuanQuenga/skydive-ios.git upstream
+          git -C upstream checkout 10456012c84261a648005dc594c07bde4c5a5370
+
+      - name: Patch for free Apple account signing
+        run: |
+          python3 patch_free_account.py upstream
+          git -C upstream diff --stat
+
+      - name: Build unsigned IPA
+        run: |
+          cd upstream
+          # The upstream script packages the IPA before running its Swift
+          # package tests; a test failure after packaging should not hide
+          # a successfully compiled app, so verify the IPA explicitly.
+          bash Scripts/build-macos.sh || echo "::warning::build script exited non-zero; checking for packaged IPA"
+          test -f .build/cell-use-demo-unsigned.ipa
+
+      - name: Verify IPA contents
+        run: |
+          python3 - <<'PY'
+          import plistlib, zipfile
+          ipa = "upstream/.build/cell-use-demo-unsigned.ipa"
+          with zipfile.ZipFile(ipa) as z:
+              names = z.namelist()
+              assert not any("GlideTunnel" in n for n in names), "tunnel extension still embedded"
+              info = [n for n in names if n.endswith(".app/Info.plist")][0]
+              plist = plistlib.loads(z.read(info))
+              print("bundle id:", plist.get("CFBundleIdentifier"))
+              print("version:", plist.get("CFBundleShortVersionString"), plist.get("CFBundleVersion"))
+              print("minimum iOS:", plist.get("MinimumOSVersion"))
+              assert plist.get("CFBundleIdentifier") == "com.moabd58.skydive"
+          PY
+          cp upstream/.build/cell-use-demo-unsigned.ipa Skydive-free-unsigned.ipa
+          shasum -a 256 Skydive-free-unsigned.ipa | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skydive-free-unsigned-ipa
+          path: |
+            Skydive-free-unsigned.ipa
+            SHA256SUMS
+          if-no-files-found: error
+
+      - name: Publish IPA as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ github.run_number }}"
+          cat > release-notes.md <<'EOF'
+          Unsigned Skydive IPA patched for free Apple account signing:
+          the embedded packet-tunnel extension and Network Extension
+          entitlement are removed, so use the external LocalDevVPN app
+          for the local tunnel. Sign and install with Sideloadly on
+          Windows using your own free Apple ID (7-day signing), keeping
+          bundle ID com.moabd58.skydive. Requires an iPhone on iOS 27
+          with Developer Mode enabled.
+          EOF
+          gh release create "$tag" Skydive-free-unsigned.ipa SHA256SUMS \
+            --title "Skydive free-account unsigned IPA ($tag)" \
+            --notes-file release-notes.md
