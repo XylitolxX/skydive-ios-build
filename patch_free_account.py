@@ -128,3 +128,9 @@ def patch_setup(text):
 
 edit("Examples/CellUseDemo/PhoneSetup.swift", patch_setup)
 print("free-account patch complete")
+
+# --- i18n: apply multi-language patch (7 languages + in-app switcher) ---
+import subprocess
+_patch = pathlib.Path(__file__).resolve().parent / "skydive-i18n.patch"
+subprocess.run(["git", "-C", str(root), "apply", str(_patch)], check=True)
+print("i18n patch applied")

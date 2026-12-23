@@ -1,0 +1,453 @@
+diff --git a/Config/Info.plist b/Config/Info.plist
+index 08f6566..01ef56f 100644
+--- a/Config/Info.plist
++++ b/Config/Info.plist
+@@ -2,6 +2,7 @@
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0"><dict>
+   <key>CFBundleDevelopmentRegion</key><string>en</string>
++  <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>zh-Hant</string><string>ja</string><string>ko</string><string>es</string><string>fr</string><string>de</string></array>
+   <key>CFBundleDisplayName</key><string>Skydive</string>
+   <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+   <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+diff --git a/Examples/CellUseDemo/GlideHome.swift b/Examples/CellUseDemo/GlideHome.swift
+index ddc8760..1637b91 100644
+--- a/Examples/CellUseDemo/GlideHome.swift
++++ b/Examples/CellUseDemo/GlideHome.swift
+@@ -164,7 +164,7 @@ struct GlideHome: View {
+                     .scaleEffect(reduceMotion ? 1 : (live.streaming ? 1.055 : (live.active || reconnect != nil ? 0.96 : 1)))
+                     .animation(reduceMotion ? nil : .spring(duration:0.45,bounce:0.19),value:live.streaming)
+                     .animation(reduceMotion ? nil : .easeInOut(duration:0.22),value:live.active || reconnect != nil)
+-                Text(title).font(.system(size:30,weight:.bold)).tracking(-0.9).padding(.top,compact ? 16 : 40)
++                Text(LocalizedStringKey(title)).font(.system(size:30,weight:.bold)).tracking(-0.9).padding(.top,compact ? 16 : 40)
+                     .contentTransition(.opacity)
+                     .animation(reduceMotion ? nil : .easeInOut(duration:0.2),value:title)
+                 Text(verbatim:subtitle)
+@@ -221,7 +221,7 @@ struct GlideHome: View {
+                         else if reconnect == nil && !account.busy && account.signedIn && canStart {
+                             Image(systemName:"waveform").font(.title3.weight(.semibold))
+                         }
+-                        Text(actionTitle).font(.headline)
++                        Text(LocalizedStringKey(actionTitle)).font(.headline)
+                     }
+                     .foregroundStyle(.white)
+                     .padding(.horizontal,20).padding(.vertical,15)
+@@ -428,6 +428,26 @@ private struct SkydiveSettings: View {
+                         Button("Sign out",role:.destructive) { confirmSignOut = true }
+                     }
+                 }
++                Section {
++                    Picker("Language", selection: Binding(get: {
++                        (UserDefaults.standard.stringArray(forKey: "AppleLanguages")?.first) ?? "system"
++                    }, set: { value in
++                        if value == "system" { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
++                        else { UserDefaults.standard.set([value], forKey: "AppleLanguages") }
++                    })) {
++                        Text("System").tag("system")
++                        Text(verbatim: "English").tag("en")
++                        Text(verbatim: "简体中文").tag("zh-Hans")
++                        Text(verbatim: "繁體中文").tag("zh-Hant")
++                        Text(verbatim: "日本語").tag("ja")
++                        Text(verbatim: "한국어").tag("ko")
++                        Text(verbatim: "Español").tag("es")
++                        Text(verbatim: "Français").tag("fr")
++                        Text(verbatim: "Deutsch").tag("de")
++                    }
++                } footer: {
++                    Text("Restart Skydive to apply the language.")
++                }
+                 Section {
+                     let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "—"
+                     let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "—"
+diff --git a/Examples/CellUseDemo/de.lproj/Localizable.strings b/Examples/CellUseDemo/de.lproj/Localizable.strings
+new file mode 100644
+index 0000000..e63e2ee
+--- /dev/null
++++ b/Examples/CellUseDemo/de.lproj/Localizable.strings
+@@ -0,0 +1,50 @@
++"Settings" = "Einstellungen";
++"Done" = "Fertig";
++"Cancel" = "Abbrechen";
++"Connect" = "Verbinden";
++"Disconnect" = "Trennen";
++"Continue" = "Weiter";
++"Copy" = "Kopieren";
++"Phone control" = "Telefonsteuerung";
++"Action Button" = "Aktionstaste";
++"Test microphone" = "Mikrofon testen";
++"Usage & history" = "Nutzung & Verlauf";
++"Open apps directly" = "Apps direkt öffnen";
++"Use my alarm shortcut" = "Meinen Wecker-Kurzbefehl nutzen";
++"Test phone control" = "Telefonsteuerung testen";
++"Ask before sharing next time" = "Vor dem Teilen fragen";
++"Sign out" = "Abmelden";
++"Sign out of Skydive?" = "Von Skydive abmelden?";
++"An unofficial client for personal use." = "Inoffizieller Client für den privaten Gebrauch.";
++"Listening" = "Zuhören";
++"Paused" = "Pausiert";
++"Connecting…" = "Verbinden…";
++"Connect ChatGPT" = "ChatGPT verbinden";
++"Start session" = "Sitzung starten";
++"Set up phone control" = "Telefonsteuerung einrichten";
++"Pause" = "Pause";
++"Resume" = "Fortsetzen";
++"Stop session" = "Sitzung beenden";
++"What would you like to do?" = "Was möchten Sie tun?";
++"Sharing screen and microphone with OpenAI" = "Bildschirm und Mikrofon werden mit OpenAI geteilt";
++"Pause or stop anytime" = "Jederzeit pausieren oder stoppen";
++"Language" = "Sprache";
++"System" = "System";
++"Restart Skydive to apply the language." = "Starten Sie Skydive neu, um die Sprache anzuwenden.";
++"Replies" = "Antworten";
++"Delete all" = "Alles löschen";
++"Delete history" = "Verlauf löschen";
++"Microphone" = "Mikrofon";
++"Session" = "Sitzung";
++"Session history" = "Sitzungsverlauf";
++"Account usage" = "Kontonutzung";
++"Estimated usage" = "Geschätzte Nutzung";
++"Hide reply previews" = "Antwortvorschau ausblenden";
++"Pair again" = "Erneut koppeln";
++"Restart pairing" = "Kopplung neu starten";
++"Phone setup" = "Telefoneinrichtung";
++"More options" = "Weitere Optionen";
++"Read full message" = "Vollständige Nachricht lesen";
++"Unlock your iPhone and try again." = "Entsperren Sie Ihr iPhone und versuchen Sie es erneut.";
++"Start listening" = "Zuhören starten";
++"What should I do?" = "Was soll ich tun?";
+diff --git a/Examples/CellUseDemo/es.lproj/Localizable.strings b/Examples/CellUseDemo/es.lproj/Localizable.strings
+new file mode 100644
+index 0000000..3eef597
+--- /dev/null
++++ b/Examples/CellUseDemo/es.lproj/Localizable.strings
+@@ -0,0 +1,50 @@
++"Settings" = "Ajustes";
++"Done" = "Listo";
++"Cancel" = "Cancelar";
++"Connect" = "Conectar";
++"Disconnect" = "Desconectar";
++"Continue" = "Continuar";
++"Copy" = "Copiar";
++"Phone control" = "Control del teléfono";
++"Action Button" = "Botón de acción";
++"Test microphone" = "Probar micrófono";
++"Usage & history" = "Uso e historial";
++"Open apps directly" = "Abrir apps directamente";
++"Use my alarm shortcut" = "Usar mi atajo de alarma";
++"Test phone control" = "Probar control del teléfono";
++"Ask before sharing next time" = "Preguntar antes de compartir";
++"Sign out" = "Cerrar sesión";
++"Sign out of Skydive?" = "¿Cerrar sesión en Skydive?";
++"An unofficial client for personal use." = "Cliente no oficial para uso personal.";
++"Listening" = "Escuchando";
++"Paused" = "Pausado";
++"Connecting…" = "Conectando…";
++"Connect ChatGPT" = "Conectar ChatGPT";
++"Start session" = "Iniciar sesión";
++"Set up phone control" = "Configurar control del teléfono";
++"Pause" = "Pausar";
++"Resume" = "Reanudar";
++"Stop session" = "Detener sesión";
++"What would you like to do?" = "¿Qué quieres hacer?";
++"Sharing screen and microphone with OpenAI" = "Compartiendo pantalla y micrófono con OpenAI";
++"Pause or stop anytime" = "Pausa o detén cuando quieras";
++"Language" = "Idioma";
++"System" = "Sistema";
++"Restart Skydive to apply the language." = "Reinicia Skydive para aplicar el idioma.";
++"Replies" = "Respuestas";
++"Delete all" = "Eliminar todo";
++"Delete history" = "Eliminar historial";
++"Microphone" = "Micrófono";
++"Session" = "Sesión";
++"Session history" = "Historial de sesiones";
++"Account usage" = "Uso de la cuenta";
++"Estimated usage" = "Uso estimado";
++"Hide reply previews" = "Ocultar vistas previas";
++"Pair again" = "Volver a emparejar";
++"Restart pairing" = "Reiniciar emparejamiento";
++"Phone setup" = "Configuración del teléfono";
++"More options" = "Más opciones";
++"Read full message" = "Leer mensaje completo";
++"Unlock your iPhone and try again." = "Desbloquea tu iPhone e inténtalo de nuevo.";
++"Start listening" = "Empezar a escuchar";
++"What should I do?" = "¿Qué debo hacer?";
+diff --git a/Examples/CellUseDemo/fr.lproj/Localizable.strings b/Examples/CellUseDemo/fr.lproj/Localizable.strings
+new file mode 100644
+index 0000000..c05f3a5
+--- /dev/null
++++ b/Examples/CellUseDemo/fr.lproj/Localizable.strings
+@@ -0,0 +1,50 @@
++"Settings" = "Réglages";
++"Done" = "Terminé";
++"Cancel" = "Annuler";
++"Connect" = "Connecter";
++"Disconnect" = "Déconnecter";
++"Continue" = "Continuer";
++"Copy" = "Copier";
++"Phone control" = "Contrôle du téléphone";
++"Action Button" = "Bouton Action";
++"Test microphone" = "Tester le micro";
++"Usage & history" = "Utilisation et historique";
++"Open apps directly" = "Ouvrir les apps directement";
++"Use my alarm shortcut" = "Utiliser mon raccourci alarme";
++"Test phone control" = "Tester le contrôle du téléphone";
++"Ask before sharing next time" = "Demander avant de partager";
++"Sign out" = "Se déconnecter";
++"Sign out of Skydive?" = "Se déconnecter de Skydive ?";
++"An unofficial client for personal use." = "Client non officiel à usage personnel.";
++"Listening" = "Écoute en cours";
++"Paused" = "En pause";
++"Connecting…" = "Connexion…";
++"Connect ChatGPT" = "Connecter ChatGPT";
++"Start session" = "Démarrer la session";
++"Set up phone control" = "Configurer le contrôle du téléphone";
++"Pause" = "Pause";
++"Resume" = "Reprendre";
++"Stop session" = "Arrêter la session";
++"What would you like to do?" = "Que souhaitez-vous faire ?";
++"Sharing screen and microphone with OpenAI" = "Partage de l'écran et du micro avec OpenAI";
++"Pause or stop anytime" = "Pause ou arrêt à tout moment";
++"Language" = "Langue";
++"System" = "Système";
++"Restart Skydive to apply the language." = "Redémarrez Skydive pour appliquer la langue.";
++"Replies" = "Réponses";
++"Delete all" = "Tout supprimer";
++"Delete history" = "Supprimer l'historique";
++"Microphone" = "Microphone";
++"Session" = "Session";
++"Session history" = "Historique des sessions";
++"Account usage" = "Utilisation du compte";
++"Estimated usage" = "Utilisation estimée";
++"Hide reply previews" = "Masquer les aperçus";
++"Pair again" = "Réappairer";
++"Restart pairing" = "Recommencer l'appairage";
++"Phone setup" = "Configuration du téléphone";
++"More options" = "Plus d'options";
++"Read full message" = "Lire le message complet";
++"Unlock your iPhone and try again." = "Déverrouillez votre iPhone et réessayez.";
++"Start listening" = "Commencer l'écoute";
++"What should I do?" = "Que dois-je faire ?";
+diff --git a/Examples/CellUseDemo/ja.lproj/Localizable.strings b/Examples/CellUseDemo/ja.lproj/Localizable.strings
+new file mode 100644
+index 0000000..8b6b882
+--- /dev/null
++++ b/Examples/CellUseDemo/ja.lproj/Localizable.strings
+@@ -0,0 +1,50 @@
++"Settings" = "設定";
++"Done" = "完了";
++"Cancel" = "キャンセル";
++"Connect" = "接続";
++"Disconnect" = "切断";
++"Continue" = "続ける";
++"Copy" = "コピー";
++"Phone control" = "スマホ操作";
++"Action Button" = "アクションボタン";
++"Test microphone" = "マイクをテスト";
++"Usage & history" = "使用量と履歴";
++"Open apps directly" = "アプリを直接開く";
++"Use my alarm shortcut" = "アラームショートカットを使う";
++"Test phone control" = "スマホ操作をテスト";
++"Ask before sharing next time" = "次回共有前に確認";
++"Sign out" = "サインアウト";
++"Sign out of Skydive?" = "Skydiveからサインアウト？";
++"An unofficial client for personal use." = "個人用の非公式クライアント。";
++"Listening" = "聞き取り中";
++"Paused" = "一時停止中";
++"Connecting…" = "接続中…";
++"Connect ChatGPT" = "ChatGPTに接続";
++"Start session" = "セッション開始";
++"Set up phone control" = "スマホ操作を設定";
++"Pause" = "一時停止";
++"Resume" = "再開";
++"Stop session" = "セッション停止";
++"What would you like to do?" = "何をしますか？";
++"Sharing screen and microphone with OpenAI" = "画面とマイクをOpenAIと共有中";
++"Pause or stop anytime" = "いつでも一時停止・停止できます";
++"Language" = "言語";
++"System" = "システムに従う";
++"Restart Skydive to apply the language." = "言語を適用するにはSkydiveを再起動してください。";
++"Replies" = "返信";
++"Delete all" = "すべて削除";
++"Delete history" = "履歴を削除";
++"Microphone" = "マイク";
++"Session" = "セッション";
++"Session history" = "セッション履歴";
++"Account usage" = "アカウント使用量";
++"Estimated usage" = "推定使用量";
++"Hide reply previews" = "返信プレビューを隠す";
++"Pair again" = "再ペアリング";
++"Restart pairing" = "ペアリングをやり直す";
++"Phone setup" = "スマホ設定";
++"More options" = "その他のオプション";
++"Read full message" = "全文を読む";
++"Unlock your iPhone and try again." = "iPhoneのロックを解除して再試行してください。";
++"Start listening" = "聞き取り開始";
++"What should I do?" = "何をすればいいですか？";
+diff --git a/Examples/CellUseDemo/ko.lproj/Localizable.strings b/Examples/CellUseDemo/ko.lproj/Localizable.strings
+new file mode 100644
+index 0000000..41aedc0
+--- /dev/null
++++ b/Examples/CellUseDemo/ko.lproj/Localizable.strings
+@@ -0,0 +1,50 @@
++"Settings" = "설정";
++"Done" = "완료";
++"Cancel" = "취소";
++"Connect" = "연결";
++"Disconnect" = "연결 해제";
++"Continue" = "계속";
++"Copy" = "복사";
++"Phone control" = "휴대폰 제어";
++"Action Button" = "동작 버튼";
++"Test microphone" = "마이크 테스트";
++"Usage & history" = "사용량 및 기록";
++"Open apps directly" = "앱 직접 열기";
++"Use my alarm shortcut" = "알람 단축어 사용";
++"Test phone control" = "휴대폰 제어 테스트";
++"Ask before sharing next time" = "다음 공유 전 묻기";
++"Sign out" = "로그아웃";
++"Sign out of Skydive?" = "Skydive에서 로그아웃?";
++"An unofficial client for personal use." = "개인용 비공식 클라이언트.";
++"Listening" = "듣는 중";
++"Paused" = "일시 정지됨";
++"Connecting…" = "연결 중…";
++"Connect ChatGPT" = "ChatGPT 연결";
++"Start session" = "세션 시작";
++"Set up phone control" = "휴대폰 제어 설정";
++"Pause" = "일시 정지";
++"Resume" = "재개";
++"Stop session" = "세션 중지";
++"What would you like to do?" = "무엇을 하시겠어요?";
++"Sharing screen and microphone with OpenAI" = "OpenAI와 화면 및 마이크 공유 중";
++"Pause or stop anytime" = "언제든 일시 정지 또는 중지";
++"Language" = "언어";
++"System" = "시스템 설정";
++"Restart Skydive to apply the language." = "언어를 적용하려면 Skydive를 다시 시작하세요.";
++"Replies" = "답변";
++"Delete all" = "모두 삭제";
++"Delete history" = "기록 삭제";
++"Microphone" = "마이크";
++"Session" = "세션";
++"Session history" = "세션 기록";
++"Account usage" = "계정 사용량";
++"Estimated usage" = "예상 사용량";
++"Hide reply previews" = "답변 미리보기 숨기기";
++"Pair again" = "다시 페어링";
++"Restart pairing" = "페어링 다시 시작";
++"Phone setup" = "휴대폰 설정";
++"More options" = "추가 옵션";
++"Read full message" = "전체 메시지 읽기";
++"Unlock your iPhone and try again." = "iPhone 잠금을 해제하고 다시 시도하세요.";
++"Start listening" = "듣기 시작";
++"What should I do?" = "무엇을 해야 하나요?";
+diff --git a/Examples/CellUseDemo/zh-Hans.lproj/Localizable.strings b/Examples/CellUseDemo/zh-Hans.lproj/Localizable.strings
+new file mode 100644
+index 0000000..0066553
+--- /dev/null
++++ b/Examples/CellUseDemo/zh-Hans.lproj/Localizable.strings
+@@ -0,0 +1,50 @@
++"Settings" = "设置";
++"Done" = "完成";
++"Cancel" = "取消";
++"Connect" = "连接";
++"Disconnect" = "断开连接";
++"Continue" = "继续";
++"Copy" = "复制";
++"Phone control" = "手机控制";
++"Action Button" = "操作按钮";
++"Test microphone" = "测试麦克风";
++"Usage & history" = "用量与历史";
++"Open apps directly" = "直接打开 App";
++"Use my alarm shortcut" = "使用我的闹钟快捷指令";
++"Test phone control" = "测试手机控制";
++"Ask before sharing next time" = "下次共享前询问";
++"Sign out" = "退出登录";
++"Sign out of Skydive?" = "退出 Skydive？";
++"An unofficial client for personal use." = "非官方个人客户端。";
++"Listening" = "聆听中";
++"Paused" = "已暂停";
++"Connecting…" = "连接中…";
++"Connect ChatGPT" = "连接 ChatGPT";
++"Start session" = "开始会话";
++"Set up phone control" = "设置手机控制";
++"Pause" = "暂停";
++"Resume" = "继续";
++"Stop session" = "停止会话";
++"What would you like to do?" = "你想做什么？";
++"Sharing screen and microphone with OpenAI" = "正在与 OpenAI 共享屏幕和麦克风";
++"Pause or stop anytime" = "可随时暂停或停止";
++"Language" = "语言";
++"System" = "跟随系统";
++"Restart Skydive to apply the language." = "重启 Skydive 后语言生效。";
++"Replies" = "回复";
++"Delete all" = "全部删除";
++"Delete history" = "删除历史";
++"Microphone" = "麦克风";
++"Session" = "会话";
++"Session history" = "会话历史";
++"Account usage" = "账户用量";
++"Estimated usage" = "预估用量";
++"Hide reply previews" = "隐藏回复预览";
++"Pair again" = "重新配对";
++"Restart pairing" = "重新开始配对";
++"Phone setup" = "手机设置";
++"More options" = "更多选项";
++"Read full message" = "阅读完整消息";
++"Unlock your iPhone and try again." = "解锁 iPhone 后重试。";
++"Start listening" = "开始聆听";
++"What should I do?" = "我该做什么？";
+diff --git a/Examples/CellUseDemo/zh-Hant.lproj/Localizable.strings b/Examples/CellUseDemo/zh-Hant.lproj/Localizable.strings
+new file mode 100644
+index 0000000..f1007b6
+--- /dev/null
++++ b/Examples/CellUseDemo/zh-Hant.lproj/Localizable.strings
+@@ -0,0 +1,50 @@
++"Settings" = "設定";
++"Done" = "完成";
++"Cancel" = "取消";
++"Connect" = "連接";
++"Disconnect" = "中斷連接";
++"Continue" = "繼續";
++"Copy" = "複製";
++"Phone control" = "手機控制";
++"Action Button" = "操作按鈕";
++"Test microphone" = "測試麥克風";
++"Usage & history" = "用量與歷史";
++"Open apps directly" = "直接開啟 App";
++"Use my alarm shortcut" = "使用我的鬧鐘捷徑";
++"Test phone control" = "測試手機控制";
++"Ask before sharing next time" = "下次共享前詢問";
++"Sign out" = "登出";
++"Sign out of Skydive?" = "登出 Skydive？";
++"An unofficial client for personal use." = "非官方個人客戶端。";
++"Listening" = "聆聽中";
++"Paused" = "已暫停";
++"Connecting…" = "連接中…";
++"Connect ChatGPT" = "連接 ChatGPT";
++"Start session" = "開始工作階段";
++"Set up phone control" = "設定手機控制";
++"Pause" = "暫停";
++"Resume" = "繼續";
++"Stop session" = "停止工作階段";
++"What would you like to do?" = "你想做什麼？";
++"Sharing screen and microphone with OpenAI" = "正在與 OpenAI 共享螢幕和麥克風";
++"Pause or stop anytime" = "可隨時暫停或停止";
++"Language" = "語言";
++"System" = "跟隨系統";
++"Restart Skydive to apply the language." = "重新啟動 Skydive 後語言生效。";
++"Replies" = "回覆";
++"Delete all" = "全部刪除";
++"Delete history" = "刪除歷史";
++"Microphone" = "麥克風";
++"Session" = "工作階段";
++"Session history" = "工作階段歷史";
++"Account usage" = "帳戶用量";
++"Estimated usage" = "預估用量";
++"Hide reply previews" = "隱藏回覆預覽";
++"Pair again" = "重新配對";
++"Restart pairing" = "重新開始配對";
++"Phone setup" = "手機設定";
++"More options" = "更多選項";
++"Read full message" = "閱讀完整訊息";
++"Unlock your iPhone and try again." = "解鎖 iPhone 後重試。";
++"Start listening" = "開始聆聽";
++"What should I do?" = "我該做什麼？";
